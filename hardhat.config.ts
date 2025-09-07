@@ -1,11 +1,12 @@
 import { configVariable, task, type HardhatUserConfig } from 'hardhat/config'
-
+import 'hardhat-deploy'
 import dotenv from 'dotenv'
 
 import HardhatChaiMatchersViemPlugin from '@ensdomains/hardhat-chai-matchers-viem'
 import HardhatKeystore from '@nomicfoundation/hardhat-keystore'
 import HardhatNetworkHelpersPlugin from '@nomicfoundation/hardhat-network-helpers'
 import HardhatViem from '@nomicfoundation/hardhat-viem'
+// import '@nomicfoundation/hardhat-verify'
 import HardhatDeploy from 'hardhat-deploy'
 
 const realAccounts = [
@@ -14,6 +15,53 @@ const realAccounts = [
 ]
 
 import { arbitrum, optimism } from 'viem/chains'
+import { defineChain } from 'viem'
+
+// Define Epix testnet chain
+const epixTestnet = defineChain({
+  id: 1917,
+  name: 'Epix Testnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Epix',
+    symbol: 'EPIX',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://evmrpc.testnet.epix.zone/'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Epix Testscan',
+      url: 'https://testscan.epix.zone/',
+    },
+  },
+  testnet: true,
+})
+
+// Define Epix mainnet chain
+const epixMainnet = defineChain({
+  id: 1916,
+  name: 'Epix Mainnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Epix',
+    symbol: 'EPIX',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://evmrpc.epix.zone/'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Epix Scan',
+      url: 'https://scan.epix.zone/',
+    },
+  },
+  testnet: false,
+})
 
 dotenv.config({ debug: false })
 
@@ -66,6 +114,18 @@ const config = {
       chainId: arbitrum.id,
       accounts: realAccounts,
     },
+    epix_testnet: {
+      type: 'http',
+      url: epixTestnet.rpcUrls.default.http[0],
+      chainId: epixTestnet.id,
+      accounts: realAccounts,
+    },
+    epix_mainnet: {
+      type: 'http',
+      url: epixMainnet.rpcUrls.default.http[0],
+      chainId: epixMainnet.id,
+      accounts: realAccounts,
+    },
   },
   solidity: {
     compilers: [
@@ -115,14 +175,32 @@ const config = {
     sources: {
       solidity: ['./contracts'],
     },
+    artifacts: './build/artifacts',
+    cache: './build/cache',
   },
   plugins: [
     HardhatNetworkHelpersPlugin,
-    HardhatChaiMatchersViemPlugin,
-    HardhatViem,
+    // HardhatChaiMatchersViemPlugin,
+    // HardhatViem,
     HardhatDeploy,
     HardhatKeystore,
   ],
+
+  // etherscan: {
+  //   apiKey: {
+  //     epix: "abc", // Blockscout doesn't require a real API key
+  //   },
+  //   customChains: [
+  //     {
+  //       network: "epix",
+  //       chainId: 1917,
+  //       urls: {
+  //         apiURL: "https://testscan.epix.zone/api",
+  //         browserURL: "https://testscan.epix.zone",
+  //       },
+  //     },
+  //   ],
+  // },
   tasks: [
     task('accounts', 'Prints the list of accounts')
       .setAction(() => import('./tasks/accounts.js'))

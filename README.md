@@ -4,6 +4,34 @@
 
 For documentation of the ENS system, see [docs.ens.domains](https://docs.ens.domains/).
 
+## 🚀 Quick Start - Deployment Scripts
+
+All deployment and management scripts are located in the `scripts/` directory:
+
+```bash
+# Deploy complete ENS system with premium pricing
+node scripts/deploy-all-fresh.mjs epix_testnet
+
+# Check deployment status
+node scripts/deployment-status.mjs epix_testnet
+
+# Manage premium domains
+node scripts/manage-premium-domains.mjs setup epix_testnet [oracle_address]
+```
+
+### Alternative Deployment Method
+
+You can also deploy the permanent domain system using Hardhat directly:
+
+```bash
+# Deploy permanent domain system on Epix testnet
+npx hardhat deploy --network epix_testnet --tags permanent
+```
+
+📖 **See [scripts/README.md](scripts/README.md) for complete documentation of all available scripts.**
+
+📁 **Deployment files are organized in [deployments/](deployments/) by network.**
+
 ## npm package
 
 This repo doubles as an npm package with the compiled JSON contracts

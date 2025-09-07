@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Profile Contract</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+</head>
+<body>
+    <h1>Profile Contract Test</h1>
+    <div id="status">Loading...</div>
+    <button id="testBtn">Test Contract</button>
+    <div id="results"></div>
+
+    <script>
+        const CONFIG = {
+            chainId: 1917,
+            rpcUrl: 'https://evmrpc.testnet.epix.zone/',
+            profileManagerAddress: '0x62C3f131425d461bDDc28fBca79396d38C3db331',
+            profileManagerABI: [
+                'function getStandardFields() external view returns (string[])',
+                'function getFullProfile(string domain) external view returns (string[], string[])',
+                'function setProfileField(string domain, string field, string value) external'
+            ]
+        };
+
+        let provider, profileContract;
+
+        async function init() {
+            try {
+                document.getElementById('status').textContent = 'Initializing...';
+                
+                // Create provider
+                provider = new ethers.providers.JsonRpcProvider(CONFIG.rpcUrl);
+                console.log('Provider created');
+                
+                // Test network
+                const network = await provider.getNetwork();
+                console.log('Network:', network);
+                
+                // Create contract (read-only)
+                profileContract = new ethers.Contract(
+                    CONFIG.profileManagerAddress, 
+                    CONFIG.profileManagerABI, 
+                    provider
+                );
+                console.log('Contract created');
+                
+                // Test contract call
+                const fields = await profileContract.getStandardFields();
+                console.log('Standard fields:', fields);
+                
+                document.getElementById('status').innerHTML = `
+                    <div style="color: green;">✅ Contract working!</div>
+                    <div>Chain ID: ${network.chainId}</div>
+                    <div>Contract: ${CONFIG.profileManagerAddress}</div>
+                    <div>Fields: ${fields.join(', ')}</div>
+                `;
+                
+            } catch (error) {
+                console.error('Init failed:', error);
+                document.getElementById('status').innerHTML = `
+                    <div style="color: red;">❌ Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        async function testContract() {
+            try {
+                document.getElementById('results').textContent = 'Testing...';
+                
+                // Test getting profile
+                const [fields, values] = await profileContract.getFullProfile('mud');
+                console.log('Profile test:', { fields, values });
+                
+                document.getElementById('results').innerHTML = `
+                    <h3>Profile for mud.epix:</h3>
+                    ${fields.map((field, i) => `<div>${field}: "${values[i]}"</div>`).join('')}
+                `;
+                
+            } catch (error) {
+                console.error('Test failed:', error);
+                document.getElementById('results').innerHTML = `
+                    <div style="color: red;">❌ Test Error: ${error.message}</div>
+                `;
+            }
+        }
+
+        document.getElementById('testBtn').addEventListener('click', testContract);
+        
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

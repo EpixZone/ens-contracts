@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Domain Check</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.15.0/ethers.umd.min.js"></script>
+</head>
+<body>
+    <h1>Test Domain Availability Check</h1>
+    <div>
+        <input type="text" id="domainInput" placeholder="Enter domain name" value="test123">
+        <button onclick="checkDomain()">Check Domain</button>
+    </div>
+    <div id="result"></div>
+
+    <script>
+        const REGISTRAR_ADDRESS = "0xD7DAe424b82B877711573D10c03D59627c8B81AD";
+        const RPC_URL = "https://evmrpc.testnet.epix.zone/";
+        
+        const registrarABI = [
+            'function available(string calldata label) external view returns (bool)',
+            'function getPrice(string calldata label) external view returns (uint256)',
+            'function ownerOf(string calldata label) external view returns (address)',
+            'function getRegistrationInfo(string calldata label) external view returns (address owner, uint256 registeredAt)'
+        ];
+
+        async function checkDomain() {
+            const domain = document.getElementById('domainInput').value.trim().toLowerCase();
+            const resultDiv = document.getElementById('result');
+            
+            if (!domain) {
+                resultDiv.innerHTML = '<p style="color: red;">Please enter a domain name</p>';
+                return;
+            }
+
+            try {
+                resultDiv.innerHTML = '<p>Checking...</p>';
+                
+                // Test 1: Using JsonRpcProvider (no wallet needed)
+                console.log('Test 1: Using JsonRpcProvider');
+                const provider = new ethers.JsonRpcProvider(RPC_URL);
+                const contract = new ethers.Contract(REGISTRAR_ADDRESS, registrarABI, provider);
+                
+                console.log('Provider created:', provider);
+                console.log('Contract created:', contract);
+                
+                const available = await contract.available(domain);
+                console.log('Available result:', available);
+                
+                const price = await contract.getPrice(domain);
+                console.log('Price result:', price);
+                
+                resultDiv.innerHTML = `
+                    <h3>Test 1: JsonRpcProvider (Success)</h3>
+                    <p>Domain: ${domain}.epix</p>
+                    <p>Available: ${available}</p>
+                    <p>Price: ${ethers.formatEther(price)} EPIX</p>
+                `;
+                
+                // Test 2: Using BrowserProvider (with MetaMask)
+                if (typeof window.ethereum !== 'undefined') {
+                    console.log('Test 2: Using BrowserProvider with MetaMask');
+                    
+                    try {
+                        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+                        const contractWithBrowser = new ethers.Contract(REGISTRAR_ADDRESS, registrarABI, browserProvider);
+                        
+                        const availableWithBrowser = await contractWithBrowser.available(domain);
+                        const priceWithBrowser = await contractWithBrowser.getPrice(domain);
+                        
+                        resultDiv.innerHTML += `
+                            <h3>Test 2: BrowserProvider (Success)</h3>
+                            <p>Available: ${availableWithBrowser}</p>
+                            <p>Price: ${ethers.formatEther(priceWithBrowser)} EPIX</p>
+                        `;
+                    } catch (browserError) {
+                        console.error('BrowserProvider test failed:', browserError);
+                        resultDiv.innerHTML += `
+                            <h3>Test 2: BrowserProvider (Failed)</h3>
+                            <p style="color: red;">Error: ${browserError.message}</p>
+                        `;
+                    }
+                    
+                    // Test 3: Using Signer
+                    try {
+                        console.log('Test 3: Using Signer');
+                        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+                        const signer = await browserProvider.getSigner();
+                        const contractWithSigner = new ethers.Contract(REGISTRAR_ADDRESS, registrarABI, signer);
+                        
+                        const availableWithSigner = await contractWithSigner.available(domain);
+                        const priceWithSigner = await contractWithSigner.getPrice(domain);
+                        
+                        resultDiv.innerHTML += `
+                            <h3>Test 3: Signer (Success)</h3>
+                            <p>Available: ${availableWithSigner}</p>
+                            <p>Price: ${ethers.formatEther(priceWithSigner)} EPIX</p>
+                        `;
+                    } catch (signerError) {
+                        console.error('Signer test failed:', signerError);
+                        resultDiv.innerHTML += `
+                            <h3>Test 3: Signer (Failed)</h3>
+                            <p style="color: red;">Error: ${signerError.message}</p>
+                            <p style="color: red;">Code: ${signerError.code}</p>
+                            <p style="color: red;">Data: ${signerError.data}</p>
+                        `;
+                    }
+                } else {
+                    resultDiv.innerHTML += `
+                        <h3>Test 2 & 3: Skipped (No MetaMask)</h3>
+                        <p>MetaMask not detected</p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Domain check failed:', error);
+                resultDiv.innerHTML = `
+                    <h3>Error</h3>
+                    <p style="color: red;">Error: ${error.message}</p>
+                    <p style="color: red;">Code: ${error.code}</p>
+                    <p style="color: red;">Data: ${error.data}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

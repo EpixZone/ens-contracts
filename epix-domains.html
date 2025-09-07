@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>.epix Domains - Permanent Ownership</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.15.0/ethers.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .feature {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature h3 {
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 10px;
+        }
+
+        .domain-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .domain-input:focus {
+            border-color: #667eea;
+        }
+
+        .domain-suffix {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.3);
+        }
+
+        .domain-item:hover {
+            border-color: #667eea !important;
+            background: #f0f4ff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-success:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-available {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+        }
+
+        .result-unavailable {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+
+        .price-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+
+        .status-message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .wallet-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+        }
+
+        .network-btn {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .network-btn:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .network-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .network-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 .epix Domains</h1>
+            <div class="tagline">The World's First Permanent Domain System</div>
+            <div>Pay Once • Own Forever • No Renewals</div>
+        </div>
+
+        <div class="main-card">
+            <div class="network-selector" style="text-align: center; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #333;">Select Network:</label>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button id="testnetBtn" class="btn btn-secondary network-btn active" onclick="switchNetwork('testnet')">
+                        🧪 Epix Testnet
+                    </button>
+                    <button id="mainnetBtn" class="btn btn-secondary network-btn" onclick="switchNetwork('mainnet')">
+                        🚀 Epix Mainnet
+                    </button>
+                </div>
+                <div id="networkInfo" style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                    <div>Chain ID: <span id="currentChainId">1917</span></div>
+                    <div>Explorer: <a id="currentExplorer" href="https://testscan.epix.zone/" target="_blank" style="color: #667eea;">https://testscan.epix.zone/</a></div>
+                </div>
+            </div>
+
+            <div class="wallet-section">
+                <button id="connectWallet" class="btn btn-primary">Connect Wallet</button>
+                <div id="walletInfo" style="display: none;">
+                    <div>Connected: <span id="walletAddress" class="wallet-address"></span></div>
+                    <div>Balance: <span id="walletBalance"></span> EPIX</div>
+                    <div>Network: <span id="networkStatus" style="color: #28a745; font-weight: bold;">Epix Testnet ✅</span></div>
+                    <div>Reverse DNS: <span id="currentReverseName" style="color: #667eea; font-weight: bold;">Not set</span></div>
+                </div>
+
+                <div id="walletInstructions" style="display: none; margin-top: 20px; padding: 20px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 10px;">
+                    <h3 style="color: #856404; margin-bottom: 15px;">🦊 MetaMask Setup Required</h3>
+                    <ol style="color: #856404; text-align: left; margin-left: 20px;">
+                        <li><strong>Install MetaMask:</strong> <a href="https://metamask.io/download/" target="_blank" style="color: #667eea;">Download from metamask.io</a></li>
+                        <li><strong>Unlock MetaMask:</strong> Click the MetaMask extension and enter your password</li>
+                        <li><strong>Refresh this page:</strong> Press F5 or refresh your browser</li>
+                        <li><strong>Try connecting again:</strong> Click "Connect Wallet" button</li>
+                    </ol>
+                    <p style="color: #856404; margin-top: 15px; font-size: 0.9em;">
+                        <strong>Note:</strong> If MetaMask is installed but not detected, try disabling other wallet extensions temporarily.
+                    </p>
+                    <button onclick="retryConnection()" class="btn btn-primary" style="margin-top: 15px;">🔄 Retry Connection</button>
+                </div>
+            </div>
+
+            <div id="domainsSection" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>My .epix Domains</h2>
+                    <button id="refreshDomainsBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9em;">🔄 Refresh</button>
+                </div>
+
+                <div class="search-section" style="margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 15px;">Register New Domain</h3>
+                    <div class="search-box">
+                        <input type="text" id="domainInput" class="domain-input" placeholder="Enter domain name (emojis, unicode welcome!)" maxlength="63">
+                        <div class="domain-suffix">.epix</div>
+                        <button id="checkBtn" class="btn btn-primary">Check</button>
+                    </div>
+                </div>
+
+                <div id="resultSection" class="result-section">
+                    <div id="resultContent"></div>
+                </div>
+
+                <div id="domainsList" style="margin-top: 30px;">
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <span class="loading"></span> Loading your domains...
+                    </div>
+                </div>
+            </div>
+
+            <div id="statusMessage" class="status-message" style="display: none;"></div>
+        </div>
+
+        <!-- Transfer Modal -->
+        <div id="transferModal" style="
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        ">
+            <div style="
+                background: white;
+                border-radius: 20px;
+                padding: 30px;
+                max-width: 500px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+            ">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>📤 Transfer Domain</h2>
+                    <button onclick="closeTransferModal()" style="
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: #666;
+                    ">×</button>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Domain to Transfer:</label>
+                    <input type="text" id="transferDomainInput" class="domain-input" placeholder="Enter domain name (without .epix)" style="width: 100%;" readonly>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Recipient Address:</label>
+                    <input type="text" id="transferAddressInput" class="domain-input" placeholder="0x..." style="width: 100%;">
+                </div>
+
+                <div id="transferInfo" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; display: none;">
+                    <div><strong>Domain:</strong> <span id="transferDomainName"></span></div>
+                    <div><strong>Current Owner:</strong> <span id="transferCurrentOwner"></span></div>
+                    <div><strong>New Owner:</strong> <span id="transferNewOwner"></span></div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button id="checkTransferBtn" class="btn btn-primary" style="flex: 1;">Check Transfer</button>
+                    <button id="executeTransferBtn" class="btn btn-success" style="flex: 1; display: none;">Transfer Domain</button>
+                </div>
+
+                <div style="text-align: center; color: #666; font-size: 0.9em;">
+                    <p>⚠️ <strong>Warning:</strong> Domain transfers are permanent and cannot be undone</p>
+                    <p>🔒 The recipient will have full control of the domain</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Modal -->
+        <div id="profileModal" style="
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        ">
+            <div style="
+                background: white;
+                border-radius: 20px;
+                padding: 30px;
+                max-width: 600px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+            ">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>🎨 Edit Profile</h2>
+                    <button onclick="closeProfileModal()" style="
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: #666;
+                    ">×</button>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <strong>Domain:</strong> <span id="profileDomainName" style="color: #667eea;"></span>
+                </div>
+
+                <div id="profileFields" style="margin-bottom: 20px;">
+                    <!-- Profile fields will be loaded here -->
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button id="saveProfileBtn" class="btn btn-success" style="flex: 1;">💾 Save Profile</button>
+                    <button id="clearProfileBtn" class="btn btn-warning" style="flex: 1;">🗑️ Clear All</button>
+                </div>
+
+                <div style="text-align: center; color: #666; font-size: 0.9em;">
+                    <p>💡 Your profile is stored on-chain and publicly viewable</p>
+                    <p>🔒 Only you can edit your domain's profile</p>
+                    <p>🛡️ Only safe, non-impersonatable fields are allowed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p id="footerContract">Powered by Epix Testnet • Contract: 0xC169D5180dc33ddbda664126e2B060F9FEC612B6</p>
+            <p>🔗 <a id="footerExplorer" href="https://testscan.epix.zone/address/0xC169D5180dc33ddbda664126e2B060F9FEC612B6" target="_blank" style="color: #ffd700;">View on Block Explorer</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Network configurations
+        const NETWORKS = {
+            testnet: {
+                chainId: 1917,
+                chainIdHex: '0x77d',
+                name: 'Epix Testnet',
+                rpcUrl: 'https://evmrpc.testnet.epix.zone/',
+                explorer: 'https://testscan.epix.zone/',
+                currency: 'EPIX',
+                // Contract addresses - AUTO-UPDATED by deployment script
+                contracts: {
+                    registrarAddress: '0x0c048a6b90f46d381c472da5b2820089d2dabfe1',
+                    reverseRegistrarAddress: '0x0c68586b5e7788c122a9231fa2f3559770114384',
+                    profileManagerAddress: '0xcba307560b7b62fe1a3015d3685009225e92ca33',
+                    priceOracleAddress: '0x188e18f3fe45d627aca568d36bdd4c96d297dbf8'
+                }
+            },
+            mainnet: {
+                chainId: 1916,
+                chainIdHex: '0x77c',
+                name: 'Epix Mainnet',
+                rpcUrl: 'https://evmrpc.epix.zone/',
+                explorer: 'https://scan.epix.zone/',
+                currency: 'EPIX',
+                // Contract addresses - AUTO-UPDATED by deployment script
+                contracts: {
+                    registrarAddress: '0x0000000000000000000000000000000000000000', // Not deployed yet
+                    reverseRegistrarAddress: '0x0000000000000000000000000000000000000000', // Not deployed yet
+                    profileManagerAddress: '0x0000000000000000000000000000000000000000', // Not deployed yet
+                    priceOracleAddress: '0x0000000000000000000000000000000000000000' // Not deployed yet
+                }
+            }
+        };
+
+        // Current network (default to testnet)
+        let currentNetwork = 'testnet';
+        let CONFIG = NETWORKS[currentNetwork];
+
+        // Contract ABIs (shared across networks)
+        const ABIS = {
+            registrarABI: [
+                'function available(string calldata label) external view returns (bool)',
+                'function getPrice(string calldata label) external view returns (uint256)',
+                'function register(string calldata label, address owner) external payable',
+                'function ownerOf(string calldata label) external view returns (address)',
+                'function transfer(bytes32 labelHash, address newOwner) external',
+                'function getRegistrationInfo(string calldata label) external view returns (address owner, uint256 registeredAt)'
+            ],
+            reverseRegistrarABI: [
+                'function setName(string calldata name) external',
+                'function nameForAddr(address addr) external view returns (string memory)',
+                'function fullNameForAddr(address addr) external view returns (string memory)',
+                'function isDomainOwner(address addr, string memory name) external view returns (bool)'
+            ],
+            profileManagerABI: [
+                'function setProfileField(string domain, string field, string value) external',
+                'function setProfileFields(string domain, string[] fields, string[] values) external',
+                'function getProfileField(string domain, string field) external view returns (string)',
+                'function getProfileFields(string domain, string[] fields) external view returns (string[])',
+                'function getFullProfile(string domain) external view returns (string[], string[])',
+                'function getStandardFields() external view returns (string[])',
+                'function clearProfile(string domain) external'
+            ]
+        };
+
+        let provider, signer, contract, reverseContract, profileContract, userAddress;
+
+        // Network switching function
+        function switchNetwork(networkName) {
+            if (networkName === currentNetwork) return;
+
+            currentNetwork = networkName;
+            CONFIG = NETWORKS[currentNetwork];
+
+            // Update UI
+            document.querySelectorAll('.network-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(networkName + 'Btn').classList.add('active');
+
+            // Update network info
+            document.getElementById('currentChainId').textContent = CONFIG.chainId;
+            document.getElementById('currentExplorer').href = CONFIG.explorer;
+            document.getElementById('currentExplorer').textContent = CONFIG.explorer;
+
+            // Update footer
+            const footerContract = document.getElementById('footerContract');
+            const footerExplorer = document.getElementById('footerExplorer');
+            if (footerContract) {
+                footerContract.innerHTML = `Powered by ${CONFIG.name} • Contract: ${CONFIG.contracts.registrarAddress}`;
+            }
+            if (footerExplorer) {
+                footerExplorer.href = `${CONFIG.explorer}address/${CONFIG.contracts.registrarAddress}`;
+            }
+
+            // If wallet is connected, reconnect to new network
+            if (provider) {
+                showStatus(`Switching to ${CONFIG.name}...`, 'info');
+                connectWallet();
+            }
+        }
+
+        // DOM elements
+        const connectWalletBtn = document.getElementById('connectWallet');
+        const walletInfo = document.getElementById('walletInfo');
+        const walletAddress = document.getElementById('walletAddress');
+        const walletBalance = document.getElementById('walletBalance');
+        const networkStatus = document.getElementById('networkStatus');
+        const currentReverseName = document.getElementById('currentReverseName');
+        const domainsSection = document.getElementById('domainsSection');
+        const domainInput = document.getElementById('domainInput');
+        const checkBtn = document.getElementById('checkBtn');
+        const resultSection = document.getElementById('resultSection');
+        const resultContent = document.getElementById('resultContent');
+        const statusMessage = document.getElementById('statusMessage');
+        const domainsList = document.getElementById('domainsList');
+        const refreshDomainsBtn = document.getElementById('refreshDomainsBtn');
+        const transferModal = document.getElementById('transferModal');
+        const transferDomainInput = document.getElementById('transferDomainInput');
+        const transferAddressInput = document.getElementById('transferAddressInput');
+        const transferInfo = document.getElementById('transferInfo');
+        const transferDomainName = document.getElementById('transferDomainName');
+        const transferCurrentOwner = document.getElementById('transferCurrentOwner');
+        const transferNewOwner = document.getElementById('transferNewOwner');
+        const checkTransferBtn = document.getElementById('checkTransferBtn');
+        const executeTransferBtn = document.getElementById('executeTransferBtn');
+        const profileModal = document.getElementById('profileModal');
+        const profileDomainName = document.getElementById('profileDomainName');
+        const profileFields = document.getElementById('profileFields');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const clearProfileBtn = document.getElementById('clearProfileBtn');
+
+        // Utility functions
+        function showStatus(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function formatAddress(address) {
+            return `${address.slice(0, 6)}...${address.slice(-4)}`;
+        }
+
+        // Enhanced wallet detection
+        function detectWallet() {
+            // Wait a bit for MetaMask to inject
+            return new Promise((resolve) => {
+                if (window.ethereum) {
+                    resolve(window.ethereum);
+                    return;
+                }
+
+                // Wait for MetaMask injection
+                let attempts = 0;
+                const checkForWallet = () => {
+                    attempts++;
+                    if (window.ethereum) {
+                        resolve(window.ethereum);
+                    } else if (attempts < 10) {
+                        setTimeout(checkForWallet, 100);
+                    } else {
+                        resolve(null);
+                    }
+                };
+                checkForWallet();
+            });
+        }
+
+        // Wallet connection
+        async function connectWallet() {
+            try {
+                showStatus('Detecting wallet...', 'info');
+
+                // Try to detect wallet with timeout
+                const ethereum = await detectWallet();
+
+                if (!ethereum) {
+                    showStatus('MetaMask not found. Please: 1) Install MetaMask 2) Unlock MetaMask 3) Refresh page', 'error');
+                    // Show manual instructions
+                    document.getElementById('walletInstructions').style.display = 'block';
+                    return;
+                }
+
+                await ethereum.request({ method: 'eth_requestAccounts' });
+
+                // Switch to selected network FIRST, before creating provider
+                showStatus(`Switching to ${CONFIG.name}...`, 'info');
+                try {
+                    await ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: CONFIG.chainIdHex }],
+                    });
+                } catch (switchError) {
+                    if (switchError.code === 4902) {
+                        // Network not added, add it
+                        await ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: CONFIG.chainIdHex,
+                                chainName: CONFIG.name,
+                                nativeCurrency: {
+                                    name: CONFIG.currency,
+                                    symbol: CONFIG.currency,
+                                    decimals: 18
+                                },
+                                rpcUrls: [CONFIG.rpcUrl],
+                                blockExplorerUrls: [CONFIG.explorer]
+                            }]
+                        });
+                    } else {
+                        throw switchError;
+                    }
+                }
+
+                // Now create provider after network switch
+                provider = new ethers.BrowserProvider(ethereum);
+                signer = await provider.getSigner();
+                userAddress = await signer.getAddress();
+
+                // Verify we're on the correct network
+                const network = await provider.getNetwork();
+                const networkChainId = Number(network.chainId);
+                if (networkChainId !== CONFIG.chainId) {
+                    throw new Error(`Wrong network. Expected Epix (${CONFIG.chainId}), got ${networkChainId}`);
+                }
+
+                // Create contracts with signer for write operations
+                contract = new ethers.Contract(CONFIG.contracts.registrarAddress, ABIS.registrarABI, signer);
+                reverseContract = new ethers.Contract(CONFIG.contracts.reverseRegistrarAddress, ABIS.reverseRegistrarABI, signer);
+                profileContract = new ethers.Contract(CONFIG.contracts.profileManagerAddress, ABIS.profileManagerABI, signer);
+
+                // Also create read-only versions with provider for better reliability
+                window.readOnlyContracts = {
+                    registrar: new ethers.Contract(CONFIG.contracts.registrarAddress, ABIS.registrarABI, provider),
+                    reverseRegistrar: new ethers.Contract(CONFIG.contracts.reverseRegistrarAddress, ABIS.reverseRegistrarABI, provider),
+                    profileManager: new ethers.Contract(CONFIG.contracts.profileManagerAddress, ABIS.profileManagerABI, provider)
+                };
+
+                // Test profile contract initialization with read-only contract
+                console.log('Profile contract initialized:', CONFIG.contracts.profileManagerAddress);
+                try {
+                    const testFields = await window.readOnlyContracts.profileManager.getStandardFields();
+                    console.log('Profile contract test successful:', testFields);
+                } catch (error) {
+                    console.error('Profile contract test failed:', error);
+                }
+
+                // Update UI
+                connectWalletBtn.style.display = 'none';
+                walletInfo.style.display = 'block';
+                walletAddress.textContent = formatAddress(userAddress);
+
+                // Get balance
+                const balance = await provider.getBalance(userAddress);
+                walletBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(2);
+
+                // Load reverse DNS info
+                await loadReverseDNS();
+
+                // Show domains section
+                domainsSection.style.display = 'block';
+
+                // Load my domains
+                await loadMyDomains();
+
+                // Listen for network changes
+                ethereum.on('chainChanged', (chainId) => {
+                    console.log('Network changed to:', chainId);
+                    const newChainId = parseInt(chainId, 16);
+                    if (newChainId !== CONFIG.chainId) {
+                        showStatus(`Wrong network detected. Please switch to ${CONFIG.name}.`, 'error');
+                        networkStatus.innerHTML = `Wrong Network (${newChainId}) ❌`;
+                        networkStatus.style.color = '#dc3545';
+                        // Auto-reconnect to switch network
+                        setTimeout(() => connectWallet(), 2000);
+                    } else {
+                        showStatus(`Connected to ${CONFIG.name}!`, 'success');
+                        networkStatus.innerHTML = `${CONFIG.name} ✅`;
+                        networkStatus.style.color = '#28a745';
+                    }
+                });
+
+                // Listen for account changes
+                ethereum.on('accountsChanged', (accounts) => {
+                    if (accounts.length === 0) {
+                        showStatus('Wallet disconnected', 'error');
+                        connectWalletBtn.style.display = 'block';
+                        walletInfo.style.display = 'none';
+                    } else {
+                        // Reconnect with new account
+                        connectWallet();
+                    }
+                });
+
+                showStatus('Wallet connected successfully!', 'success');
+            } catch (error) {
+                console.error('Wallet connection failed:', error);
+                showStatus('Failed to connect wallet: ' + error.message, 'error');
+            }
+        }
+
+        // Domain checking
+        async function checkDomain() {
+            const domain = domainInput.value.trim().toLowerCase();
+
+            if (!domain) {
+                showStatus('Please enter a domain name', 'error');
+                return;
+            }
+
+            // Enhanced validation for Unicode and emoji support
+            if (domain.length < 1) {
+                showStatus('Domain cannot be empty', 'error');
+                return;
+            }
+
+            // Check for potentially problematic characters (optional - can be removed for full Unicode support)
+            if (domain.includes('.') || domain.includes(' ')) {
+                showStatus('Domain cannot contain dots or spaces', 'error');
+                return;
+            }
+
+            try {
+                checkBtn.innerHTML = '<span class="loading"></span> Checking...';
+                checkBtn.disabled = true;
+
+                // Use read-only contract for domain checking (more reliable)
+                let checkContract = window.readOnlyContracts?.registrar;
+                if (!checkContract) {
+                    console.log('Creating read-only provider for domain check');
+                    const readOnlyProvider = new ethers.JsonRpcProvider(CONFIG.rpcUrl);
+                    checkContract = new ethers.Contract(CONFIG.contracts.registrarAddress, ABIS.registrarABI, readOnlyProvider);
+                }
+
+                const [available, price] = await Promise.all([
+                    checkContract.available(domain),
+                    checkContract.getPrice(domain)
+                ]);
+
+                const priceInEpix = ethers.formatEther(price);
+
+                if (available) {
+                    const registerButtonHtml = contract ?
+                        `<button id="registerBtn" class="btn btn-success" onclick="registerDomain('${domain}', '${price}')">
+                            Register ${domain}.epix
+                        </button>` :
+                        `<button id="connectForRegisterBtn" class="btn btn-primary" onclick="connectWallet()">
+                            Connect Wallet to Register
+                        </button>`;
+
+                    resultContent.innerHTML = `
+                        <h3 style="color: #28a745; margin-bottom: 20px;">✅ ${domain}.epix is available!</h3>
+                        <div class="price-display">💎 ${priceInEpix} EPIX</div>
+                        <p style="margin-bottom: 20px;">
+                            <strong>Permanent ownership</strong> - Pay once, own forever!<br>
+                            No renewal fees ever required.
+                        </p>
+                        ${registerButtonHtml}
+                    `;
+                    resultSection.className = 'result-section result-available';
+                } else {
+                    try {
+                        const owner = await checkContract.ownerOf(domain);
+                        resultContent.innerHTML = `
+                            <h3 style="color: #dc3545; margin-bottom: 20px;">❌ ${domain}.epix is not available</h3>
+                            <p>This domain is already registered.</p>
+                            <p><strong>Owner:</strong> ${formatAddress(owner)}</p>
+                        `;
+                    } catch (ownerError) {
+                        resultContent.innerHTML = `
+                            <h3 style="color: #dc3545; margin-bottom: 20px;">❌ ${domain}.epix is not available</h3>
+                            <p>This domain cannot be registered.</p>
+                        `;
+                    }
+                    resultSection.className = 'result-section result-unavailable';
+                }
+
+                resultSection.style.display = 'block';
+
+            } catch (error) {
+                console.error('Domain check failed:', error);
+                showStatus('Failed to check domain: ' + error.message, 'error');
+            } finally {
+                checkBtn.innerHTML = 'Check';
+                checkBtn.disabled = false;
+            }
+        }
+
+        // Domain registration
+        async function registerDomain(domain, price) {
+            try {
+                const registerBtn = document.getElementById('registerBtn');
+                registerBtn.innerHTML = '<span class="loading"></span> Registering...';
+                registerBtn.disabled = true;
+
+                showStatus('Sending registration transaction...', 'info');
+
+                const tx = await contract.register(domain, userAddress, {
+                    value: price,
+                    gasLimit: 300000
+                });
+
+                showStatus(`Transaction sent: ${tx.hash}`, 'info');
+
+                const receipt = await tx.wait();
+                
+                showStatus(`🎉 ${domain}.epix registered successfully! You own it forever!`, 'success');
+                
+                // Update result to show success
+                resultContent.innerHTML = `
+                    <h3 style="color: #28a745; margin-bottom: 20px;">🎉 Registration Successful!</h3>
+                    <p><strong>${domain}.epix</strong> is now permanently owned by you!</p>
+                    <p>Transaction: <a href="https://testscan.epix.zone/tx/${tx.hash}" target="_blank">${tx.hash.slice(0, 10)}...</a></p>
+                    <p style="margin-top: 20px; font-weight: bold; color: #28a745;">
+                        ✅ No renewal needed - you own this domain forever!
+                    </p>
+                `;
+
+                // Update balance
+                const balance = await provider.getBalance(userAddress);
+                walletBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(2);
+
+            } catch (error) {
+                console.error('Registration failed:', error);
+                showStatus('Registration failed: ' + error.message, 'error');
+                
+                const registerBtn = document.getElementById('registerBtn');
+                registerBtn.innerHTML = `Register ${domain}.epix`;
+                registerBtn.disabled = false;
+            }
+        }
+
+        // Retry connection function
+        function retryConnection() {
+            document.getElementById('walletInstructions').style.display = 'none';
+            connectWallet();
+        }
+
+        // Load reverse DNS information
+        async function loadReverseDNS() {
+            try {
+                // Use read-only contract for better reliability
+                let reverseContractToUse = window.readOnlyContracts?.reverseRegistrar;
+                if (!reverseContractToUse) {
+                    const readOnlyProvider = new ethers.JsonRpcProvider(CONFIG.rpcUrl);
+                    reverseContractToUse = new ethers.Contract(CONFIG.contracts.reverseRegistrarAddress, ABIS.reverseRegistrarABI, readOnlyProvider);
+                }
+
+                const currentName = await reverseContractToUse.fullNameForAddr(userAddress);
+                currentReverseName.textContent = currentName || 'Not set';
+                return currentName;
+            } catch (error) {
+                console.error('Error loading reverse DNS:', error);
+                currentReverseName.textContent = 'Error loading';
+                return null;
+            }
+        }
+
+        // Load domains owned by the user
+        async function loadMyDomains() {
+            try {
+                domainsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;"><span class="loading"></span> Searching for your domains...</div>';
+
+                const ownedDomains = [];
+
+                // Check some common domain patterns and known domains
+                const commonPatterns = [
+                    // User's address-based patterns
+                    userAddress.slice(2, 8).toLowerCase(),
+                    userAddress.slice(-6).toLowerCase(),
+
+                    // Common names
+                    'test', 'demo', 'example', 'hello', 'world', 'admin', 'user',
+                    'alice', 'bob', 'charlie', 'david', 'eve', 'frank',
+                    'test1', 'test2', 'test3', 'test123', 'test3023',
+                    'mud', 'epix', 'domain', 'name', 'my', 'wallet',
+
+                    // Numbers
+                    '1', '2', '3', '123', '456', '789', '1234', '2024', '2025'
+                ];
+
+                // Check each pattern
+                for (const pattern of commonPatterns) {
+                    try {
+                        const [owner, registeredAt] = await contract.getRegistrationInfo(pattern);
+                        if (owner.toLowerCase() === userAddress.toLowerCase()) {
+                            ownedDomains.push({
+                                name: pattern,
+                                registeredAt: new Date(Number(registeredAt) * 1000)
+                            });
+                        }
+                    } catch (error) {
+                        // Domain not registered, continue
+                    }
+                }
+
+                // Display results
+                displayMyDomains(ownedDomains);
+
+            } catch (error) {
+                console.error('Error loading domains:', error);
+                domainsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #dc3545;">Error loading domains</div>';
+            }
+        }
+
+        // Display the user's domains
+        async function displayMyDomains(domains) {
+            if (domains.length === 0) {
+                domainsList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <h3 style="margin-bottom: 15px;">No domains found</h3>
+                        <p>We searched common domain patterns but didn't find any domains owned by your address.</p>
+                        <p style="margin-top: 15px;">
+                            <strong>To find a specific domain:</strong><br>
+                            Enter the domain name in the search box above to check if you own it.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Get current reverse DNS
+            const currentReverse = await loadReverseDNS();
+            const currentReverseDomain = currentReverse ? currentReverse.replace('.epix', '') : null;
+
+            let domainsHTML = `
+                <div style="margin-bottom: 15px;">
+                    <strong>Found ${domains.length} domain${domains.length > 1 ? 's' : ''}:</strong>
+                </div>
+            `;
+
+            domains.forEach(domain => {
+                const isReverseDNS = currentReverseDomain === domain.name;
+                const backgroundColor = isReverseDNS ? '#e8f5e8' : '#f8f9fa';
+                const borderColor = isReverseDNS ? '#28a745' : '#e0e0e0';
+
+                domainsHTML += `
+                    <div class="domain-item" style="
+                        border: 2px solid ${borderColor};
+                        border-radius: 10px;
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: ${backgroundColor};
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    " onclick="selectDomain('${domain.name}')">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: bold; color: #667eea; font-size: 1.1em;">
+                                    ${domain.name}.epix
+                                    ${isReverseDNS ? '<span style="color: #28a745; font-size: 0.8em; margin-left: 10px;">🔄 Reverse DNS</span>' : ''}
+                                </div>
+                                <div style="color: #666; font-size: 0.9em;">
+                                    Registered: ${domain.registeredAt.toLocaleDateString()}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="event.stopPropagation(); setReverseDNSFromDomain('${domain.name}')"
+                                        class="btn ${isReverseDNS ? 'btn-success' : 'btn-primary'}"
+                                        style="padding: 5px 10px; font-size: 0.8em;"
+                                        ${isReverseDNS ? 'disabled' : ''}>
+                                    ${isReverseDNS ? '✅ Current Reverse DNS' : 'Set as Reverse DNS'}
+                                </button>
+                                <button onclick="event.stopPropagation(); openProfileModal('${domain.name}')"
+                                        class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8em;">
+                                    Edit Profile
+                                </button>
+                                <button onclick="event.stopPropagation(); openTransferModal('${domain.name}')"
+                                        class="btn btn-warning" style="padding: 5px 10px; font-size: 0.8em;">
+                                    Transfer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            domainsList.innerHTML = domainsHTML;
+        }
+
+        // Helper functions for domain actions
+        function selectDomain(domainName) {
+            // Scroll to domain input and fill it
+            domainInput.value = domainName;
+            domainInput.scrollIntoView({ behavior: 'smooth' });
+            domainInput.focus();
+        }
+
+        async function setReverseDNSFromDomain(domainName) {
+            if (!reverseContract) {
+                showStatus('Please connect your wallet first', 'error');
+                return;
+            }
+
+            try {
+                showStatus('Setting reverse DNS...', 'info');
+
+                const tx = await reverseContract.setName(domainName);
+                showStatus(`Transaction sent: ${tx.hash}`, 'info');
+
+                const receipt = await tx.wait();
+
+                showStatus(`🎉 Reverse DNS set! Blockscout will now show ${domainName}.epix for your address`, 'success');
+
+                // Reload reverse DNS info and domains list
+                await loadReverseDNS();
+                await loadMyDomains();
+
+            } catch (error) {
+                console.error('Reverse DNS setup failed:', error);
+                showStatus('Failed to set reverse DNS: ' + error.message, 'error');
+            }
+        }
+
+        function openTransferModal(domainName) {
+            transferDomainInput.value = domainName;
+            transferAddressInput.value = '';
+            transferInfo.style.display = 'none';
+            executeTransferBtn.style.display = 'none';
+            transferModal.style.display = 'flex';
+        }
+
+        function closeTransferModal() {
+            transferModal.style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        transferModal.addEventListener('click', (e) => {
+            if (e.target === transferModal) {
+                closeTransferModal();
+            }
+        });
+
+        // Profile management functions
+        async function openProfileModal(domainName) {
+            profileDomainName.textContent = `${domainName}.epix`;
+            profileModal.style.display = 'flex';
+
+            // Load current profile data
+            await loadProfileData(domainName);
+        }
+
+        function closeProfileModal() {
+            profileModal.style.display = 'none';
+        }
+
+        // Close profile modal when clicking outside
+        profileModal.addEventListener('click', (e) => {
+            if (e.target === profileModal) {
+                closeProfileModal();
+            }
+        });
+
+        async function loadProfileData(domainName) {
+            try {
+                profileFields.innerHTML = '<div style="text-align: center; padding: 20px;"><span class="loading"></span> Loading profile...</div>';
+
+                // Check if profile contract is available
+                if (!profileContract) {
+                    throw new Error('Profile contract not initialized');
+                }
+
+                console.log('Loading profile for:', domainName);
+                console.log('Profile contract address:', CONFIG.profileManagerAddress);
+
+                // Get standard fields and current values with better error handling
+                let standardFields, fields, values;
+
+                try {
+                    standardFields = await profileContract.getStandardFields();
+                    console.log('Standard fields loaded:', standardFields);
+                } catch (error) {
+                    console.error('Error getting standard fields:', error);
+                    throw new Error('Failed to load profile fields');
+                }
+
+                try {
+                    const profileResult = await profileContract.getFullProfile(domainName);
+                    fields = profileResult[0];
+                    values = profileResult[1];
+                    console.log('Profile loaded:', { fields, values });
+                } catch (error) {
+                    console.error('Error getting profile:', error);
+                    // If profile doesn't exist, create empty values
+                    fields = standardFields;
+                    values = new Array(standardFields.length).fill('');
+                }
+
+                let fieldsHTML = '';
+
+                // Create input fields for each standard field with helpful placeholders
+                const fieldPlaceholders = {
+                    'name': 'Your display name or real name',
+                    'description': 'Brief bio or description about yourself',
+                    'avatar': 'Profile picture URL (https://... or ipfs://...)',
+                    'url': 'Your website or portfolio URL',
+                    'email': 'Contact email address'
+                };
+
+                // Client-side timezone mapping for gas efficiency
+                // Store integers on-chain but show friendly names to users
+                const timezoneMapping = {
+                    '0': { iana: '', label: 'Select timezone...' },
+                    '1': { iana: 'UTC', label: 'UTC (Coordinated Universal Time)' },
+                    '2': { iana: 'America/New_York', label: 'Eastern Time (New York)' },
+                    '3': { iana: 'America/Chicago', label: 'Central Time (Chicago)' },
+                    '4': { iana: 'America/Denver', label: 'Mountain Time (Denver)' },
+                    '5': { iana: 'America/Los_Angeles', label: 'Pacific Time (Los Angeles)' },
+                    '6': { iana: 'America/Anchorage', label: 'Alaska Time (Anchorage)' },
+                    '7': { iana: 'Pacific/Honolulu', label: 'Hawaii Time (Honolulu)' },
+                    '8': { iana: 'America/Toronto', label: 'Eastern Time (Toronto)' },
+                    '9': { iana: 'America/Vancouver', label: 'Pacific Time (Vancouver)' },
+                    '10': { iana: 'America/Mexico_City', label: 'Central Time (Mexico City)' },
+                    '11': { iana: 'America/Sao_Paulo', label: 'Brazil Time (São Paulo)' },
+                    '12': { iana: 'America/Argentina/Buenos_Aires', label: 'Argentina Time (Buenos Aires)' },
+                    '13': { iana: 'Europe/London', label: 'Greenwich Mean Time (London)' },
+                    '14': { iana: 'Europe/Paris', label: 'Central European Time (Paris)' },
+                    '15': { iana: 'Europe/Berlin', label: 'Central European Time (Berlin)' },
+                    '16': { iana: 'Europe/Rome', label: 'Central European Time (Rome)' },
+                    '17': { iana: 'Europe/Madrid', label: 'Central European Time (Madrid)' },
+                    '18': { iana: 'Europe/Amsterdam', label: 'Central European Time (Amsterdam)' },
+                    '19': { iana: 'Europe/Stockholm', label: 'Central European Time (Stockholm)' },
+                    '20': { iana: 'Europe/Moscow', label: 'Moscow Time (Moscow)' },
+                    '21': { iana: 'Europe/Istanbul', label: 'Turkey Time (Istanbul)' },
+                    '22': { iana: 'Asia/Tokyo', label: 'Japan Standard Time (Tokyo)' },
+                    '23': { iana: 'Asia/Shanghai', label: 'China Standard Time (Shanghai)' },
+                    '24': { iana: 'Asia/Hong_Kong', label: 'Hong Kong Time (Hong Kong)' },
+                    '25': { iana: 'Asia/Singapore', label: 'Singapore Time (Singapore)' },
+                    '26': { iana: 'Asia/Seoul', label: 'Korea Standard Time (Seoul)' },
+                    '27': { iana: 'Asia/Kolkata', label: 'India Standard Time (Mumbai)' },
+                    '28': { iana: 'Asia/Dubai', label: 'Gulf Standard Time (Dubai)' },
+                    '29': { iana: 'Asia/Bangkok', label: 'Indochina Time (Bangkok)' },
+                    '30': { iana: 'Asia/Manila', label: 'Philippines Time (Manila)' },
+                    '31': { iana: 'Australia/Sydney', label: 'Australian Eastern Time (Sydney)' },
+                    '32': { iana: 'Australia/Melbourne', label: 'Australian Eastern Time (Melbourne)' },
+                    '33': { iana: 'Australia/Perth', label: 'Australian Western Time (Perth)' },
+                    '34': { iana: 'Pacific/Auckland', label: 'New Zealand Time (Auckland)' },
+                    '35': { iana: 'Africa/Cairo', label: 'Eastern European Time (Cairo)' },
+                    '36': { iana: 'Africa/Johannesburg', label: 'South Africa Time (Johannesburg)' },
+                    '37': { iana: 'Africa/Lagos', label: 'West Africa Time (Lagos)' },
+                    '38': { iana: 'Africa/Nairobi', label: 'East Africa Time (Nairobi)' }
+                };
+
+                // Create reverse mapping for IANA -> ID conversion
+                const ianaToId = {};
+                Object.keys(timezoneMapping).forEach(id => {
+                    const iana = timezoneMapping[id].iana;
+                    if (iana) ianaToId[iana] = id;
+                });
+
+                // Create dropdown options
+                const timezoneOptions = Object.keys(timezoneMapping).map(id => ({
+                    value: id,
+                    label: timezoneMapping[id].label
+                }));
+
+                standardFields.forEach((field, index) => {
+                    const currentValue = (values && values[index]) ? values[index] : '';
+                    const fieldLabel = field.charAt(0).toUpperCase() + field.slice(1);
+
+                    if (field === 'timezone') {
+                        // Convert stored value to display value
+                        let selectedValue = '0'; // Default to "Select timezone..."
+
+                        if (currentValue) {
+                            // Check if it's already an integer ID
+                            if (timezoneMapping[currentValue]) {
+                                selectedValue = currentValue;
+                            } else {
+                                // Convert IANA string to ID (for backward compatibility)
+                                selectedValue = ianaToId[currentValue] || '0';
+                            }
+                        }
+
+                        // Special handling for timezone dropdown
+                        fieldsHTML += `
+                            <div style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold;">${fieldLabel}:</label>
+                                <select id="profile_${field}"
+                                        class="domain-input"
+                                        style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px;">
+                                    ${timezoneOptions.map(tz =>
+                                        `<option value="${tz.value}" ${tz.value === selectedValue ? 'selected' : ''}>${tz.label}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        `;
+                    } else {
+                        // Regular text input for other fields
+                        const placeholder = fieldPlaceholders[field] || `Enter ${fieldLabel.toLowerCase()}`;
+                        fieldsHTML += `
+                            <div style="margin-bottom: 15px;">
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold;">${fieldLabel}:</label>
+                                <input type="text"
+                                       id="profile_${field}"
+                                       class="domain-input"
+                                       placeholder="${placeholder}"
+                                       value="${currentValue}"
+                                       style="width: 100%;">
+                            </div>
+                        `;
+                    }
+                });
+
+                profileFields.innerHTML = fieldsHTML;
+
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                profileFields.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #dc3545;">
+                        <p>Error loading profile</p>
+                        <p style="font-size: 0.9em;">${error.message}</p>
+                        <button onclick="loadProfileData('${domainName}')" class="btn btn-primary" style="margin-top: 10px;">
+                            🔄 Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        async function saveProfile() {
+            const domainName = profileDomainName.textContent.replace('.epix', '');
+
+            try {
+                saveProfileBtn.innerHTML = '<span class="loading"></span> Saving...';
+                saveProfileBtn.disabled = true;
+
+                if (!profileContract) {
+                    throw new Error('Profile contract not initialized');
+                }
+
+                // Get all profile field values
+                let standardFields;
+                try {
+                    standardFields = await profileContract.getStandardFields();
+                } catch (error) {
+                    throw new Error('Failed to get profile fields');
+                }
+
+                const fields = [];
+                const values = [];
+
+                standardFields.forEach(field => {
+                    const input = document.getElementById(`profile_${field}`);
+                    if (input && input.value.trim()) {
+                        fields.push(field);
+                        values.push(input.value.trim());
+                    }
+                });
+
+                if (fields.length === 0) {
+                    showStatus('No profile data to save', 'error');
+                    return;
+                }
+
+                console.log('Saving profile fields:', fields);
+                console.log('Saving profile values:', values);
+
+                showStatus('Saving profile...', 'info');
+
+                const tx = await profileContract.setProfileFields(domainName, fields, values);
+                showStatus(`Transaction sent: ${tx.hash}`, 'info');
+
+                const receipt = await tx.wait();
+
+                showStatus(`🎉 Profile saved successfully!`, 'success');
+                closeProfileModal();
+
+            } catch (error) {
+                console.error('Profile save failed:', error);
+                let errorMessage = error.message;
+                if (error.message.includes('Not domain owner')) {
+                    errorMessage = 'You do not own this domain';
+                } else if (error.message.includes('revert')) {
+                    errorMessage = 'Transaction failed - please check your inputs';
+                }
+                showStatus('Failed to save profile: ' + errorMessage, 'error');
+            } finally {
+                saveProfileBtn.innerHTML = '💾 Save Profile';
+                saveProfileBtn.disabled = false;
+            }
+        }
+
+        async function clearProfile() {
+            const domainName = profileDomainName.textContent.replace('.epix', '');
+
+            if (!confirm(`Are you sure you want to clear all profile data for ${domainName}.epix?`)) {
+                return;
+            }
+
+            try {
+                clearProfileBtn.innerHTML = '<span class="loading"></span> Clearing...';
+                clearProfileBtn.disabled = true;
+
+                showStatus('Clearing profile...', 'info');
+
+                const tx = await profileContract.clearProfile(domainName);
+                showStatus(`Transaction sent: ${tx.hash}`, 'info');
+
+                const receipt = await tx.wait();
+
+                showStatus(`🗑️ Profile cleared successfully!`, 'success');
+
+                // Reload profile data to show empty fields
+                await loadProfileData(domainName);
+
+            } catch (error) {
+                console.error('Profile clear failed:', error);
+                showStatus('Failed to clear profile: ' + error.message, 'error');
+            } finally {
+                clearProfileBtn.innerHTML = '🗑️ Clear All';
+                clearProfileBtn.disabled = false;
+            }
+        }
+
+
+
+        // Check domain for transfer
+        async function checkDomainTransfer() {
+            const domainName = transferDomainInput.value.trim().toLowerCase();
+            const recipientAddress = transferAddressInput.value.trim();
+
+            if (!domainName) {
+                showStatus('Please enter a domain name', 'error');
+                return;
+            }
+
+            if (!recipientAddress) {
+                showStatus('Please enter a recipient address', 'error');
+                return;
+            }
+
+            if (!/^[a-z0-9-]+$/.test(domainName)) {
+                showStatus('Domain can only contain letters, numbers, and hyphens', 'error');
+                return;
+            }
+
+            if (!ethers.isAddress(recipientAddress)) {
+                showStatus('Invalid recipient address', 'error');
+                return;
+            }
+
+            if (!contract) {
+                showStatus('Please connect your wallet first', 'error');
+                return;
+            }
+
+            try {
+                checkTransferBtn.innerHTML = '<span class="loading"></span> Checking...';
+                checkTransferBtn.disabled = true;
+
+                // Check domain ownership
+                const [currentOwner, registeredAt] = await contract.getRegistrationInfo(domainName);
+
+                if (currentOwner === '0x0000000000000000000000000000000000000000') {
+                    showStatus(`Domain ${domainName}.epix is not registered`, 'error');
+                    return;
+                }
+
+                if (currentOwner.toLowerCase() !== userAddress.toLowerCase()) {
+                    showStatus(`You don't own ${domainName}.epix (owned by ${currentOwner})`, 'error');
+                    return;
+                }
+
+                if (recipientAddress.toLowerCase() === userAddress.toLowerCase()) {
+                    showStatus('Cannot transfer domain to yourself', 'error');
+                    return;
+                }
+
+                // Show transfer info
+                transferDomainName.textContent = `${domainName}.epix`;
+                transferCurrentOwner.textContent = formatAddress(currentOwner);
+                transferNewOwner.textContent = formatAddress(recipientAddress);
+
+                transferInfo.style.display = 'block';
+                executeTransferBtn.style.display = 'block';
+
+                showStatus(`Ready to transfer ${domainName}.epix to ${formatAddress(recipientAddress)}`, 'success');
+
+            } catch (error) {
+                console.error('Domain check failed:', error);
+                showStatus('Failed to check domain: ' + error.message, 'error');
+            } finally {
+                checkTransferBtn.innerHTML = 'Check Domain';
+                checkTransferBtn.disabled = false;
+            }
+        }
+
+        // Execute domain transfer
+        async function executeDomainTransfer() {
+            const domainName = transferDomainInput.value.trim().toLowerCase();
+            const recipientAddress = transferAddressInput.value.trim();
+
+            if (!confirm(`⚠️ Are you sure you want to transfer ${domainName}.epix to ${formatAddress(recipientAddress)}?\n\nThis action is PERMANENT and cannot be undone!`)) {
+                return;
+            }
+
+            try {
+                executeTransferBtn.innerHTML = '<span class="loading"></span> Transferring...';
+                executeTransferBtn.disabled = true;
+
+                showStatus('Preparing transfer transaction...', 'info');
+
+                // Calculate label hash
+                const labelHash = ethers.keccak256(ethers.toUtf8Bytes(domainName));
+
+                const tx = await contract.transfer(labelHash, recipientAddress);
+                showStatus(`Transfer transaction sent: ${tx.hash}`, 'info');
+
+                const receipt = await tx.wait();
+
+                showStatus(`🎉 Domain transferred successfully! ${domainName}.epix is now owned by ${formatAddress(recipientAddress)}`, 'success');
+
+                // Clear form
+                transferDomainInput.value = '';
+                transferAddressInput.value = '';
+                transferInfo.style.display = 'none';
+                executeTransferBtn.style.display = 'none';
+
+                // Update balance
+                const balance = await provider.getBalance(userAddress);
+                walletBalance.textContent = parseFloat(ethers.formatEther(balance)).toFixed(2);
+
+                // Close modal and refresh domains list
+                closeTransferModal();
+                await loadMyDomains();
+
+            } catch (error) {
+                console.error('Domain transfer failed:', error);
+                showStatus('Transfer failed: ' + error.message, 'error');
+            } finally {
+                executeTransferBtn.innerHTML = 'Transfer Domain';
+                executeTransferBtn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        connectWalletBtn.addEventListener('click', connectWallet);
+        checkBtn.addEventListener('click', checkDomain);
+        checkTransferBtn.addEventListener('click', checkDomainTransfer);
+        executeTransferBtn.addEventListener('click', executeDomainTransfer);
+        refreshDomainsBtn.addEventListener('click', loadMyDomains);
+        saveProfileBtn.addEventListener('click', saveProfile);
+        clearProfileBtn.addEventListener('click', clearProfile);
+
+        domainInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkDomain();
+            }
+        });
+        transferAddressInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkDomainTransfer();
+            }
+        });
+
+        // Debug function to check what's available
+        function debugWalletState() {
+            console.log('=== Wallet Debug Info ===');
+            console.log('window.ethereum:', typeof window.ethereum, window.ethereum);
+            console.log('window.web3:', typeof window.web3, window.web3);
+            console.log('ethers:', typeof ethers);
+            console.log('ethers.JsonRpcProvider:', typeof ethers?.JsonRpcProvider);
+            console.log('MetaMask installed:', typeof window.ethereum !== 'undefined');
+            console.log('User agent:', navigator.userAgent);
+
+            // Test ethers.js functionality
+            if (typeof ethers !== 'undefined') {
+                try {
+                    const testProvider = new ethers.JsonRpcProvider('https://evmrpc.testnet.epix.zone/');
+                    console.log('Ethers.js test provider created successfully');
+                } catch (error) {
+                    console.error('Ethers.js test failed:', error);
+                }
+            } else {
+                console.error('Ethers.js not loaded!');
+                showStatus('Ethers.js library failed to load. Please refresh the page.', 'error');
+            }
+        }
+
+        // Auto-connect if already connected
+        window.addEventListener('load', async () => {
+            // Debug wallet state
+            debugWalletState();
+
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                    if (accounts.length > 0) {
+                        connectWallet();
+                    }
+                } catch (error) {
+                    console.error('Error checking accounts:', error);
+                }
+            } else {
+                console.log('No ethereum provider found');
+                showStatus('MetaMask not detected. Please check: 1) MetaMask is installed 2) MetaMask is unlocked 3) Refresh the page', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

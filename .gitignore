@@ -1,6 +1,4 @@
 node_modules
-artifacts
-cache
 gasreport-*
 generated
 .env
@@ -10,3 +8,8 @@ forge-cache
 out
 deployments/**/.pendingSafeTransactions
 deployments/localhost
+# Build artifacts
+build/
+
+# Deployment files are in build/artifacts/deployments/
+# Config files are in build/artifacts/configs/

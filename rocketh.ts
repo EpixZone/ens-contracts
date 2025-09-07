@@ -30,6 +30,18 @@ export const config = {
       rpcUrl: `https://mainnet.infura.io/v3/${process.env.INFURA_API_KEY}`,
       tags: ['legacy', 'use_root'],
     },
+    epix: {
+      rpcUrl: process.env.RPC || 'https://evmrpc.testnet.epix.zone/',
+      tags: ['test', 'legacy', 'use_root'],
+    },
+    epix_testnet: {
+      rpcUrl: 'https://evmrpc.testnet.epix.zone/',
+      tags: ['test', 'legacy', 'use_root'],
+    },
+    epix_mainnet: {
+      rpcUrl: 'https://evmrpc.epix.zone/',
+      tags: ['legacy', 'use_root'],
+    },
   },
 } as const satisfies UserConfig
 

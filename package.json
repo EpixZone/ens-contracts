@@ -59,6 +59,7 @@
     "vitest": "^3.2.3"
   },
   "dependencies": {
+    "@adraffy/ens-normalize": "^1.11.0",
     "@ensdomains/buffer": "^0.1.1",
     "@ensdomains/solsha1": "0.0.3",
     "@nomicfoundation/hardhat-verify": "^2.0.4",
